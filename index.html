@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Shaurya Kesharia</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;500;700;800&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-dark:#03030a;
+    --white:#ffffff;
+    --gold:#ffd166;
+    --cyan:#2ee6f0;
+    --purple:#8b3fe6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Rubik","Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+    color:var(--white);
+    background:var(--bg-dark);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  /* slides container for 4 slides */
+  .slides { display:flex; width:400vw; height:100vh; transition: transform 700ms cubic-bezier(.22,.9,.35,1); }
+  .slide { width:100vw; height:100vh; flex:0 0 100vw; position:relative; display:flex; align-items:center; justify-content:center; padding:clamp(16px,3.5vw,48px); }
+
+  /* neon grid background (shared) */
+  .neon-bg { position:fixed; inset:0; z-index:0; pointer-events:none; background: linear-gradient(180deg,#03030a 0%, #050315 100%); overflow:hidden; }
+  .grid-layer {
+    position:absolute; inset:0; z-index:0;
+    background-image:
+      linear-gradient(rgba(46,230,240,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139,63,230,0.05) 1px, transparent 1px);
+    background-size: calc(100% / 12) calc(100% / 8), calc(100% / 12) calc(100% / 8);
+    mix-blend-mode: overlay; opacity:0.95;
+    animation: gridMove 18s linear infinite;
+  }
+  @keyframes gridMove { 0%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-28px) rotate(1deg)} 100%{transform:translateY(0) rotate(0)} }
+  .glow1, .glow2 { position:absolute; z-index:0; pointer-events:none; filter: blur(60px); opacity:0.6; }
+  .glow1 { width:700px; height:700px; left:-8%; top:6%; background: radial-gradient(circle at center, rgba(46,230,240,0.12), rgba(46,230,240,0.02)); animation: move1 14s ease-in-out infinite }
+  .glow2 { width:800px; height:800px; right:-8%; bottom:-4%; background: radial-gradient(circle at center, rgba(139,63,230,0.12), rgba(139,63,230,0.02)); animation: move2 16s ease-in-out infinite }
+  @keyframes move1 { 0%{transform:translateY(0)}50%{transform:translateY(-24px)}100%{transform:translateY(0)} }
+  @keyframes move2 { 0%{transform:translateY(0)}50%{transform:translateY(18px)}100%{transform:translateY(0)} }
+
+  /* center container */
+  .center { position:relative; z-index:2; width:100%; max-width:1280px; text-align:center; display:flex; flex-direction:column; gap:18px; align-items:center; justify-content:center; padding:0 4vw; }
+
+  /* Slide 1 (Intro) */
+  .slide1 { background:#000000; color:var(--white); }
+  .logo { width:120px; height:120px; display:flex; align-items:center; justify-content:center; border-radius:999px; margin-bottom:12px; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); box-shadow: 0 14px 40px rgba(0,0,0,0.7); }
+  .intro-h1 { font-weight:800; line-height:0.95; letter-spacing:-0.02em; font-size: clamp(40px, 7vw, 92px); color:var(--white); margin:0; }
+  .name-gold { display:inline-block; background: linear-gradient(90deg,#ffd166,#ffe7b3 50%,#ffd166); -webkit-background-clip:text; background-clip:text; color:transparent; position:relative; filter: drop-shadow(0 6px 16px rgba(255,209,102,0.14)); }
+  .name-gold::after { content:""; position:absolute; inset:0; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.45) 45%, rgba(255,255,255,0.0) 60%); transform: translateX(-120%); mix-blend-mode: screen; animation: shimmer 2.6s linear infinite; }
+  @keyframes shimmer { 0%{transform:translateX(-120%)} 100%{transform:translateX(120%)} }
+
+  /* small subtitle */
+  .intro-sub { font-size: clamp(14px,2.2vw,20px); color:rgba(230,230,255,0.9); margin-top:6px; }
+
+  /* Slide 2 (About) - centered larger text */
+  .about-p { font-size: clamp(16px,2.6vw,22px); line-height:1.6; color:rgba(235,235,245,0.96); max-width:980px; text-align:center; }
+
+  /* Slide 3 (Profile & interests) */
+  .profile-h { color:var(--gold); font-weight:700; margin-bottom:8px; font-size:18px; }
+  .profile-p { font-size:15px; color:rgba(225,225,235,0.95); line-height:1.6; max-width:980px; text-align:center; }
+
+  /* Slide 4 (Full alive counter) */
+  .alive-box { display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center; max-width:920px; width:100%; }
+  .alive-title { font-size:20px; color:var(--gold); font-weight:700; }
+  .alive-count { font-weight:800; font-size: clamp(22px,4vw,44px); color:var(--cyan); text-align:center; }
+
+  /* nav buttons: we'll show only the arrow relevant per slide */
+  .nav { position:fixed; z-index:6; width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center; background: linear-gradient(90deg,var(--cyan),var(--purple)); cursor:pointer; border:1px solid rgba(255,255,255,0.06); box-shadow: 0 12px 36px rgba(6,10,20,0.55); }
+  .nav-right { right:18px; top:50%; transform:translateY(-50%); }
+  .nav-down { left:50%; transform:translateX(-50%); bottom:18px; top:auto; }
+  .nav-left { left:18px; top:50%; transform:translateY(-50%); }
+
+  .nav svg { width:22px; height:22px; color:#05030a; stroke:currentColor; }
+
+  /* small fade util */
+  .fade { opacity:0; transform: translateY(6px); transition: opacity 520ms ease, transform 520ms cubic-bezier(.2,.9,.3,1); }
+  .show { opacity:1; transform: translateY(0); }
+
+  @media (max-width:900px){
+    .intro-h1 { font-size: clamp(28px, 12vw, 56px); }
+    .nav { width:48px; height:48px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- neon/grid background -->
+<div class="neon-bg" aria-hidden="true">
+  <div class="grid-layer" aria-hidden="true"></div>
+  <div class="glow1" aria-hidden="true"></div>
+  <div class="glow2" aria-hidden="true"></div>
+</div>
+
+<!-- slides wrapper -->
+<div id="slides" class="slides" role="region" aria-label="Main slides">
+  <!-- Slide 1: Intro -->
+  <section class="slide slide1" data-index="0" aria-label="Intro">
+    <div class="center">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="72" height="72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" fill="#ffd166"/>
+          <path d="M60 6c30 0 54 24 54 54s-24 54-54 54S6 90 6 60 30 6 60 6z" fill="#000"/>
+        </svg>
+      </div>
+
+      <h1 class="intro-h1 fade show">Hey! I’m <span class="name-gold">Shaurya Kesharia</span></h1>
+      <div class="intro-sub fade show">Student · Car Enthusiast · Coder</div>
+    </div>
+  </section>
+
+  <!-- Slide 2: About -->
+  <section class="slide" data-index="1" aria-label="About">
+    <div class="center">
+      <div class="about-p fade" id="aboutText">
+        My interests span from luxury automobiles to building sleek websites and designing logos. I believe in continuous learning and pushing creative boundaries — and yes, I do procrastinate… but only creatively.
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 3: Profile / Interests -->
+  <section class="slide" data-index="2" aria-label="Profile">
+    <div class="center">
+      <div class="profile-h fade show">Profile & Interests</div>
+      <div class="profile-p fade" id="profileText">
+        I’m an IGCSE student from Mumbai exploring web development and design. I build small websites, design logos, and obsess over car tech and styling.
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 4: Full "I've been alive for" counter -->
+  <section class="slide" data-index="3" aria-label="Alive counter">
+    <div class="center">
+      <div class="alive-box fade" id="aliveBox">
+        <div class="alive-title">I’ve been alive for</div>
+        <div id="aliveCount" class="alive-count">Loading…</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Navigation arrows (only one visible at a time; we toggle visibility in JS) -->
+<button id="btnRight" class="nav nav-right" aria-label="Next (right)" style="display:none">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14"/><path d="M13 5l6 7-6 7"/></svg>
+</button>
+
+<button id="btnDown" class="nav nav-down" aria-label="Next (down)" style="display:none">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14"/><path d="M13 5l6 7-6 7"/></svg>
+</button>
+
+<button id="btnLeft" class="nav nav-left" aria-label="Back (left)" style="display:none">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5"/><path d="M11 19l-6-7 6-7"/></svg>
+</button>
+
+<script>
+/* ---------- Slide navigation logic (special flow) ----------
+Flow:
+ Slide 0 (Intro)  -> right  -> Slide 1 (About)
+ Slide 1 (About)  -> down   -> Slide 2 (Profile)
+ Slide 2 (Profile)-> down   -> Slide 3 (Alive)
+ Slide 3 (Alive)  -> left   -> Slide 0 (Intro)
+Keyboard: Right/Down to advance, Left/Up to go back (follows flow)
+Swipe: horizontal or vertical depending on direction
+*/
+const slidesEl = document.getElementById('slides');
+const total = 4;
+let idx = 0;
+
+const btnRight = document.getElementById('btnRight');
+const btnDown = document.getElementById('btnDown');
+const btnLeft = document.getElementById('btnLeft');
+
+function updateUI(){
+  slidesEl.style.transform = `translateX(-${idx * 100}vw)`;
+  // hide all navs then show only the one needed
+  btnRight.style.display = 'none';
+  btnDown.style.display = 'none';
+  btnLeft.style.display = 'none';
+
+  // show fades for current slide
+  const fades = slidesEl.querySelectorAll(`.slide[data-index="${idx}"] .fade`);
+  fades.forEach((el,i)=> {
+    el.classList.remove('show');
+    setTimeout(()=> el.classList.add('show'), 80 + i*60);
+  });
+
+  if (idx === 0) {
+    // intro: show right arrow
+    btnRight.style.display = 'block';
+  } else if (idx === 1) {
+    // about: show down arrow
+    btnDown.style.display = 'block';
+  } else if (idx === 2) {
+    // profile: show down arrow
+    btnDown.style.display = 'block';
+  } else if (idx === 3) {
+    // alive: show left arrow
+    btnLeft.style.display = 'block';
+  }
+}
+
+/* navigation handlers */
+btnRight.addEventListener('click', ()=> { idx = 1; updateUI(); });
+btnDown.addEventListener('click', ()=> {
+  if (idx === 1) idx = 2;
+  else if (idx === 2) idx = 3;
+  updateUI();
+});
+btnLeft.addEventListener('click', ()=> { idx = 0; updateUI(); });
+
+/* keyboard */
+window.addEventListener('keydown', (e)=> {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    // advance according to flow
+    if (idx === 0) idx = 1;
+    else if (idx === 1) idx = 2;
+    else if (idx === 2) idx = 3;
+    else if (idx === 3) idx = 0;
+    updateUI();
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    // go back according to reverse flow
+    if (idx === 0) idx = 3;
+    else if (idx === 1) idx = 0;
+    else if (idx === 2) idx = 1;
+    else if (idx === 3) idx = 2;
+    updateUI();
+  }
+});
+
+/* swipe support - detect direction and follow flow */
+let startX = null, startY = null;
+window.addEventListener('touchstart', (e)=> {
+  startX = e.touches[0].clientX;
+  startY = e.touches[0].clientY;
+}, {passive:true});
+window.addEventListener('touchend', (e)=> {
+  if (startX === null) return;
+  const dx = e.changedTouches[0].clientX - startX;
+  const dy = e.changedTouches[0].clientY - startY;
+
+  // If horizontal swipe is larger:
+  if (Math.abs(dx) > Math.abs(dy)) {
+    if (dx < -40) { // swipe left = advance in some steps (we follow flow)
+      if (idx === 0) idx = 1;
+      else if (idx === 1) idx = 2; // allow horizontal to advance too
+      else if (idx === 2) idx = 3;
+      else if (idx === 3) idx = 0;
+    }
+    if (dx > 40) { // swipe right = go back
+      if (idx === 0) idx = 3;
+      else if (idx === 1) idx = 0;
+      else if (idx === 2) idx = 1;
+      else if (idx === 3) idx = 2;
+    }
+  } else {
+    // vertical swipe: downward swipe to advance when on slides 1 or 2
+    if (dy < -60) { // swipe up - treat as advance for certain slides
+      if (idx === 0) idx = 1;
+      else if (idx === 1) idx = 2;
+      else if (idx === 2) idx = 3;
+      else if (idx === 3) idx = 0;
+    }
+    if (dy > 60) { // swipe down - treat as back
+      if (idx === 0) idx = 3;
+      else if (idx === 1) idx = 0;
+      else if (idx === 2) idx = 1;
+      else if (idx === 3) idx = 2;
+    }
+  }
+
+  startX = null; startY = null;
+  updateUI();
+}, {passive:true});
+
+/* initial render */
+updateUI();
+
+/* ---------- Age / Alive counter (accurate live display) ---------- */
+const DOB = new Date(2010, 6, 3, 0, 0, 0); // July 3, 2010
+const aliveCountEl = document.getElementById('aliveCount');
+
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function updateAlive() {
+  const now = new Date();
+  let totalSeconds = Math.floor((now - DOB) / 1000);
+  if (totalSeconds < 0) totalSeconds = 0;
+
+  // years using average year length (365.2425 days)
+  const secPerYear = Math.floor(365.2425 * 24 * 60 * 60);
+  const years = Math.floor(totalSeconds / secPerYear);
+  let rem = totalSeconds - years * secPerYear;
+
+  const secPerWeek = 7 * 24 * 60 * 60;
+  const weeks = Math.floor(rem / secPerWeek);
+  rem -= weeks * secPerWeek;
+
+  const secPerDay = 24 * 60 * 60;
+  const days = Math.floor(rem / secPerDay);
+  rem -= days * secPerDay;
+
+  const hours = Math.floor(rem / 3600);
+  rem -= hours * 3600;
+
+  const minutes = Math.floor(rem / 60);
+  const seconds = rem - minutes * 60;
+
+  aliveCountEl.textContent = `${years} yrs · ${weeks} wks · ${days} days · ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+}
+
+// update every second
+updateAlive();
+setInterval(updateAlive, 1000);
+
+/* ensure focus outlines for keyboard users */
+document.addEventListener('keydown', (e)=> { if (e.key === 'Tab') document.body.classList.add('show-focus'); });
+</script>
+</body>
+</html>
